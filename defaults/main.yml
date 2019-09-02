@@ -1,0 +1,7 @@
+---
+mariadb_packages:
+  - python-mysqldb
+  - mariadb-client
+  - mariadb-server
+mariadb_root_password: "somePass123"
+mariadb_bind_public: False

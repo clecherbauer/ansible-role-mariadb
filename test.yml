@@ -1,0 +1,8 @@
+---
+- hosts: local
+
+  vars:
+    mariadb_root_password: 'ThisIsMySuperSecurePassword98765'
+
+  roles:
+    - mariadb
