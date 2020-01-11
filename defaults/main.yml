@@ -1,7 +1,9 @@
 ---
+mariadb_version: "10.3"
 mariadb_packages:
-  - python-mysqldb
   - mariadb-client
   - mariadb-server
+mariadb_config_directrory: "/etc/mysql/mariadb.conf.d"
 mariadb_root_password: "somePass123"
 mariadb_bind_public: False
+mariadb_utf8: False

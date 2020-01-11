@@ -7,7 +7,7 @@
 
 - name: add mariadb repo
   apt_repository:
-    repo: "deb [arch=amd64,i386,ppc64el] http://mirror.mva-n.net/mariadb/repo/10.3/debian stretch main"
+    repo: "deb [arch=amd64,i386,ppc64el] http://mirror.mva-n.net/mariadb/repo/{{ mariadb_version }}/debian stretch main"
     state: present
 
 - name: set password for mariadb-server
@@ -16,14 +16,17 @@
 
 - name: install mariadb
   package:
-    name: "{{ item }}"
+    name: "{{ item }}-{{ mariadb_version }}"
     state: present
-  become: true
   loop: "{{ mariadb_packages }}"
   register: mariadb_install
 
+- name: install python-mysqldb
+  package:
+    name: "python-mysqldb"
+    state: present
+
 - name: ensure mariadb started
-  become: yes
   service:
     name: mariadb
     state: started
@@ -43,13 +46,23 @@
     - localhost
   when: mariadb_install.changed
 
-- name: bind to public ips if set
+- name: bind to public ips
   copy:
-    dest: /etc/mysql/mariadb.conf.d/zz_public_bind.cnf
+    dest: "{{ mariadb_config_directrory }}/zz_public_bind.cnf"
     content: |
       [mysqld]
       bind-address = 0.0.0.0
   when: mariadb_bind_public == True
+  notify: restart mariadb
+
+- name: set utf8
+  copy:
+    dest: "{{ mariadb_config_directrory }}/zz_utf8.cnf"
+    content: |
+      [mysqld]
+      collation-server = utf8mb4_unicode_ci
+      character-set-server = utf8mb4
+  when: mariadb_utf8 == True
   notify: restart mariadb
 
 #trigger handlers
