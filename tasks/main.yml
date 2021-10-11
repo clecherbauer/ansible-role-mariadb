@@ -21,16 +21,30 @@
   loop: "{{ mariadb_packages }}"
   register: mariadb_install
 
-- name: install python-mysqldb
+- name: install PyMySQL
   package:
     name: "python-mysqldb"
     state: present
+  when: ansible_distribution == 'Debian'
+
+- name: install PyMySQL
+  package:
+    name: "python3-pymysql"
+    state: present
+  when: ansible_distribution == 'Ubuntu'
+
+- name: install PyMySQL
+  package:
+    name: "python3-mysqldb"
+    state: present
+  when: ansible_distribution == 'Ubuntu'
 
 - name: ensure mariadb started
   service:
     name: mariadb
     state: started
     enabled: yes
+
 
 - name: Update mariadb root password for all root accounts
   mysql_user:
@@ -44,7 +58,23 @@
     - 127.0.0.1
     - ::1
     - localhost
-  when: mariadb_install.changed
+  when: mariadb_install.changed and ansible_distribution == 'Debian'
+
+- name: Update mariadb root password for all root accounts
+  mysql_user:
+    name: root
+    host: "{{ item }}"
+    password: "{{ mariadb_root_password }}"
+    login_user: root
+    login_password: ""
+    login_unix_socket: "/var/run/mysqld/mysqld.sock"
+    state: present
+  become: True
+  with_items:
+    - 127.0.0.1
+    - ::1
+    - localhost
+  when: mariadb_install.changed and ansible_distribution == 'Ubuntu'
 
 - name: bind to public ips
   copy:
