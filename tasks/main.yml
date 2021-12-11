@@ -78,7 +78,7 @@
     - 127.0.0.1
     - ::1
     - localhost
-  when: mariadb_install.changed and ansible_distribution == 'Ubuntu' or (ansible_distribution == 'Debian' and ansible_distribution_release == 'bullseye')
+  when: mariadb_install.changed and ansible_distribution == 'Ubuntu' or (mariadb_install.changed and ansible_distribution == 'Debian' and ansible_distribution_release == 'bullseye')
 
 - name: bind to public ips
   copy:
